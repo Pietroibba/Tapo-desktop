@@ -1,0 +1,40 @@
+TapoViewer - visualizzatore delle videocamere Tapo della rete locale
+=====================================================================
+
+1) PREPARA LE VIDEOCAMERE (una volta sola, dall'app Tapo sul telefono)
+   Per ogni videocamera: Impostazioni > Impostazioni avanzate > Account videocamera
+   e crea utente e password. Sono le credenziali per lo streaming locale (RTSP),
+   non quelle del tuo account TP-Link. Puoi usare le stesse per tutte.
+   Consiglio: nel router assegna un IP fisso (prenotazione DHCP) a ogni videocamera.
+
+2) AVVIA
+   Serve Python 3.10+ (https://www.python.org/downloads/, spunta "Add python.exe to PATH").
+   Doppio clic su "Avvia TapoViewer.bat". Il primo avvio installa i componenti
+   (qualche minuto), i successivi partono subito.
+
+3) AGGIUNGI LE VIDEOCAMERE
+   - "Cerca in rete": trova le videocamere della LAN; inserisci utente e password
+     dell'account videocamera e premi "Aggiungi selezionate".
+   - "Aggiungi": inserimento manuale di nome e indirizzo IP.
+
+USO
+   - Doppio clic su una videocamera: la ingrandisce in HD (le altre si mettono in pausa).
+     Doppio clic di nuovo o Esc: torna alla griglia.
+   - Tasto destro: istantanea, modifica, rimuovi.
+   - "Qualita' griglia": SD (stream2, leggero) o HD (stream1).
+   - F11: schermo intero.
+   - Le istantanee vanno in Immagini\TapoViewer.
+   - Le password sono salvate nel Gestore credenziali di Windows;
+     l'elenco videocamere in %APPDATA%\TapoViewer\cameras.json.
+
+SE UNA VIDEOCAMERA RESTA "NON RAGGIUNGIBILE"
+   - Controlla IP, utente e password (tasto destro > Modifica).
+   - Il PC deve stare nella stessa rete: con una VPN attiva (es. OpenVPN) la LAN
+     potrebbe non essere raggiungibile, e anche la ricerca automatica puo' non trovare nulla.
+   - Prova lo stream con VLC: Media > Apri flusso di rete >
+     rtsp://utente:password@IP:554/stream1
+   - Alcuni modelli alimentati a batteria non offrono lo streaming RTSP.
+
+ESEGUIBILE SENZA PYTHON (facoltativo)
+   Dopo il primo avvio, "Crea eseguibile.bat" produce dist\TapoViewer\TapoViewer.exe;
+   puoi copiare quella cartella dove vuoi.
