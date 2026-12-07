@@ -3,6 +3,22 @@
 A lightweight Windows desktop viewer for TP-Link Tapo cameras on your local network.
 It shows every camera's live RTSP stream in one window, with no cloud and no subscription.
 
+## Download
+
+**[⬇ Download the latest version](https://github.com/Pietroibba/tapo-desktop/releases/latest)**
+
+Two files are available:
+
+- **`TapoDesktop-Setup-x.y.z.exe`**: the installer, recommended for most people. Double-click it and follow the steps. No administrator rights are needed. The app appears in the Start menu and can be uninstalled from *Settings › Apps*.
+- **`TapoDesktop-Portable-x.y.z.zip`**: nothing to install. Unzip it anywhere and run `TapoViewer.exe`.
+
+> **Windows SmartScreen warning:** the app is not code-signed, so Windows may show a
+> "Windows protected your PC" message. Click **More info › Run anyway**.
+> On first launch Windows may also ask to allow network access. Allow it on
+> **private networks**, because camera discovery needs it.
+
+You do **not** need Python or anything else.
+
 ## Features
 
 - **Live grid** that adapts to the number of cameras (2×2, 3×3, …)
@@ -28,7 +44,9 @@ rtsp://<user>:<password>@<camera-ip>:554/stream2   # SD
 
 Some battery-powered models do not support RTSP.
 
-## Run from source
+## For developers
+
+### Run from source
 
 You need Python 3.10 or later.
 
@@ -47,13 +65,23 @@ python -m venv .venv
 .venv\Scripts\pythonw tapo_viewer.py
 ```
 
-## Build a standalone .exe
+### Build locally
 
 ```bat
 "Crea eseguibile.bat"
 ```
 
 The build ends up in `dist\TapoViewer\TapoViewer.exe`. Keep the `_internal` folder next to it.
+
+### Publish a release
+
+Push a version tag. GitHub Actions then builds the installer and the portable zip
+and attaches both to a new GitHub release:
+
+```bat
+git tag v1.0.1
+git push origin v1.0.1
+```
 
 ## Where data is stored
 

@@ -9,3 +9,6 @@ dist/
 
 # source image used to generate the icon
 logo_tapo.webp
+
+# Inno Setup output
+installer/
