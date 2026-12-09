@@ -22,6 +22,8 @@ TapoViewer - visualizzatore delle videocamere Tapo della rete locale
 
 USO
    - Scegli la griglia dalla barra in alto: 1, 2, 4, 6, 8, 9, 12 o 16 riquadri.
+     La griglia da 6 c'e' in due versioni: 2 righe x 3 colonne o 3 righe x 2 colonne
+     (passa il mouse sulle icone per vedere quale e' quale).
    - Trascina una miniatura da sinistra su un riquadro per mostrarla li'.
      In alternativa: doppio clic sulla miniatura (va nel primo riquadro libero),
      oppure clic su un riquadro vuoto e scegli la videocamera dall'elenco.

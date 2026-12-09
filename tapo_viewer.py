@@ -56,8 +56,24 @@ APP_NAME = "TapoViewer"
 RES_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 KEYRING_SERVICE = "TapoViewer"
 
-# disposizioni della griglia: numero di riquadri -> (righe, colonne)
-LAYOUTS = {1: (1, 1), 2: (1, 2), 4: (2, 2), 6: (2, 3), 8: (2, 4), 9: (3, 3), 12: (3, 4), 16: (4, 4)}
+# disposizioni della griglia: chiave -> (righe, colonne). "6v" = 6 riquadri in verticale (3x2)
+LAYOUTS = {
+    "1": (1, 1), "2": (1, 2), "4": (2, 2), "6": (2, 3), "6v": (3, 2),
+    "8": (2, 4), "9": (3, 3), "12": (3, 4), "16": (4, 4),
+}
+
+
+def layout_count(key: str) -> int:
+    rows, cols = LAYOUTS[key]
+    return rows * cols
+
+
+def layout_tooltip(key: str) -> str:
+    rows, cols = LAYOUTS[key]
+    n = rows * cols
+    if n == 1:
+        return "Un solo riquadro (in HD)"
+    return f"{n} riquadri: {rows} rig{'a' if rows == 1 else 'he'} × {cols} colonn{'a' if cols == 1 else 'e'}"
 MAX_SLOTS = 16
 MIME = "application/x-tapoviewer"
 THUMB_W, THUMB_H = 192, 108
@@ -88,7 +104,7 @@ class Config:
         self.path = config_dir() / "cameras.json"
         self.cameras: list[dict] = []
         self.grid_quality = "stream2"  # stream2 = SD in griglia, stream1 = HD
-        self.layout = 4
+        self.layout = "4"
         self.slots: list[str | None] = [None] * MAX_SLOTS
         self.sidebar_visible = True
         self.sizes: dict[str, list[int]] = {}
@@ -108,12 +124,13 @@ class Config:
         ids = {c["id"] for c in self.cameras}
         if "slots" in data:
             slots = [s if s in ids else None for s in data["slots"]][:MAX_SLOTS]
-            self.layout = data.get("layout", 4) if data.get("layout") in LAYOUTS else 4
+            layout = str(data.get("layout", "4"))  # le versioni precedenti salvavano un numero
+            self.layout = layout if layout in LAYOUTS else "4"
         else:
             # configurazione della versione precedente: tutte le videocamere in griglia
             slots = [c["id"] for c in self.cameras][:MAX_SLOTS]
             n = max(1, len(slots))
-            self.layout = next(k for k in sorted(LAYOUTS) if k >= n) if n <= MAX_SLOTS else MAX_SLOTS
+            self.layout = next((k for k in LAYOUTS if layout_count(k) >= n), "16")
         self.slots = slots + [None] * (MAX_SLOTS - len(slots))
 
     def save(self):
@@ -425,8 +442,8 @@ def make_thumb(img: QImage | None, *, live=False, note: str = "", new=False) -> 
     return pm
 
 
-def make_layout_icon(n: int) -> QIcon:
-    rows, cols = LAYOUTS[n]
+def make_layout_icon(key: str) -> QIcon:
+    rows, cols = LAYOUTS[key]
     pm = QPixmap(30, 22)
     pm.fill(Qt.GlobalColor.transparent)
     p = QPainter(pm)
@@ -957,11 +974,11 @@ class MainWindow(QMainWindow):
         tb.addWidget(QLabel(" Griglia: "))
         self.layout_group = QActionGroup(self)
         self.layout_group.setExclusive(True)
-        self.layout_actions: dict[int, QAction] = {}
+        self.layout_actions: dict[str, QAction] = {}
         for n in LAYOUTS:
-            a = QAction(make_layout_icon(n), str(n), self)
+            a = QAction(make_layout_icon(n), str(layout_count(n)), self)
             a.setCheckable(True)
-            a.setToolTip(f"Griglia da {n} riquadr{'o' if n == 1 else 'i'}")
+            a.setToolTip(layout_tooltip(n))
             a.triggered.connect(lambda _=False, n=n: self.set_layout(n))
             self.layout_group.addAction(a)
             tb.addAction(a)
@@ -995,7 +1012,7 @@ class MainWindow(QMainWindow):
 
     # griglia -----------------------------------------------------------------
     def visible_count(self) -> int:
-        return 1 if self.detail_id else self.cfg.layout
+        return 1 if self.detail_id else layout_count(self.cfg.layout)
 
     def rebuild_grid(self):
         host = QWidget()
@@ -1007,8 +1024,8 @@ class MainWindow(QMainWindow):
             n, (rows, cols) = 1, (1, 1)
             ids = [self.detail_id]
         else:
-            n = self.cfg.layout
-            rows, cols = LAYOUTS[n]
+            rows, cols = LAYOUTS[self.cfg.layout]
+            n = rows * cols
             ids = self.cfg.slots[:n]
         hd = n == 1
         stream = "stream1" if hd else self.cfg.grid_quality
@@ -1037,7 +1054,7 @@ class MainWindow(QMainWindow):
         self._update_thumb_targets()
         self.refresh_sidebar()
 
-    def set_layout(self, n: int):
+    def set_layout(self, n: str):
         self.detail_id = None
         self.cfg.layout = n
         self.cfg.save()
@@ -1073,7 +1090,7 @@ class MainWindow(QMainWindow):
             self.detail_id = cid
             self.rebuild_grid()
             return
-        n = self.cfg.layout
+        n = layout_count(self.cfg.layout)
         slots = self.cfg.slots
         if index is None:
             if cid in slots[:n]:
@@ -1144,7 +1161,7 @@ class MainWindow(QMainWindow):
         m.exec(pos)
 
     def _fill_camera_menu(self, menu: QMenu, index: int, exclude: str | None = None):
-        visible = set(self.cfg.slots[:self.cfg.layout])
+        visible = set(self.cfg.slots[:layout_count(self.cfg.layout)])
         for c in self.cfg.cameras:
             if c["id"] == exclude:
                 continue

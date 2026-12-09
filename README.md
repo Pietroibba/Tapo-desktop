@@ -22,7 +22,7 @@ You do **not** need Python or anything else.
 ## Features
 
 - **Camera sidebar**: on the left, live thumbnails of every camera you have added, plus the ones found on your network that are not configured yet.
-- **Grid of your choice**: pick 1, 2, 4, 6, 8, 9, 12 or 16 tiles from the toolbar.
+- **Grid of your choice**: pick 1, 2, 4, 6, 8, 9, 12 or 16 tiles from the toolbar. Six tiles come in two shapes: 2 rows × 3 columns or 3 rows × 2 columns.
 - **Drag & drop**: drag a thumbnail onto a tile to show that camera there. Drag one tile onto another to swap them. You can also double-click a thumbnail, or click an empty tile and choose from the list.
 - **HD detail view**: double-click a tile to open that camera alone in HD. Double-click again or press Esc to go back to the grid.
 - **Remembers your setup**: the grid layout and the position of each camera are saved and restored on the next launch.
