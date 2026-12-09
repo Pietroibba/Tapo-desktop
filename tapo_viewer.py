@@ -91,6 +91,7 @@ class Config:
         self.layout = 4
         self.slots: list[str | None] = [None] * MAX_SLOTS
         self.sidebar_visible = True
+        self.sizes: dict[str, list[int]] = {}
         self.load()
 
     def load(self):
@@ -103,6 +104,7 @@ class Config:
         self.cameras = data.get("cameras", [])
         self.grid_quality = data.get("grid_quality", "stream2")
         self.sidebar_visible = data.get("sidebar_visible", True)
+        self.sizes = data.get("sizes", {}) if isinstance(data.get("sizes"), dict) else {}
         ids = {c["id"] for c in self.cameras}
         if "slots" in data:
             slots = [s if s in ids else None for s in data["slots"]][:MAX_SLOTS]
@@ -121,6 +123,7 @@ class Config:
             "layout": self.layout,
             "slots": self.slots,
             "sidebar_visible": self.sidebar_visible,
+            "sizes": self.sizes,
         }
         self.path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -502,10 +505,24 @@ class Sidebar(QWidget):
             "QListWidget { background: #141418; }"
             "QListWidget::item:selected { background: #2a2a33; border-radius: 4px; }"
         )
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(6, 4, 6, 6)
-        lay.setSpacing(2)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(6, 4, 6, 6)
+        outer.setSpacing(2)
 
+        # le due sezioni stanno in uno splitter verticale: il divisorio si trascina
+        self.split = QSplitter(Qt.Orientation.Vertical)
+        self.split.setChildrenCollapsible(False)
+        self.split.setHandleWidth(7)
+        self.split.setStyleSheet(
+            "QSplitter::handle { background: #1f1f26; margin: 2px 30px; border-radius: 1px; }"
+            "QSplitter::handle:hover { background: #2e2e37; }"
+            "QSplitter::handle:pressed { background: #4cc278; }")
+        outer.addWidget(self.split, 1)
+
+        top = QWidget()
+        lay = QVBoxLayout(top)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(2)
         head1 = QHBoxLayout()
         self.mine_label = QLabel("LE MIE VIDEOCAMERE")
         self.mine_label.setProperty("header", True)
@@ -518,8 +535,13 @@ class Sidebar(QWidget):
         head1.addWidget(add_btn)
         lay.addLayout(head1)
         self.mine = CamList()
-        lay.addWidget(self.mine, 3)
+        lay.addWidget(self.mine, 1)
+        self.split.addWidget(top)
 
+        bottom = QWidget()
+        lay = QVBoxLayout(bottom)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(2)
         head2 = QHBoxLayout()
         self.found_label = QLabel("TROVATE IN RETE")
         self.found_label.setProperty("header", True)
@@ -536,12 +558,15 @@ class Sidebar(QWidget):
         self.found_info.setStyleSheet("color: #8a8a96; font-size: 11px; padding: 0 4px;")
         lay.addWidget(self.found_info)
         self.found = CamList()
-        lay.addWidget(self.found, 2)
+        lay.addWidget(self.found, 1)
+        self.split.addWidget(bottom)
+        self.split.setStretchFactor(0, 3)
+        self.split.setStretchFactor(1, 2)
 
         hint = QLabel("Trascina una miniatura nella griglia, oppure fai doppio clic.")
         hint.setWordWrap(True)
         hint.setStyleSheet("color: #6f6f7a; font-size: 11px; padding: 4px;")
-        lay.addWidget(hint)
+        outer.addWidget(hint)
 
 
 # --------------------------------------------------------------------------- #
@@ -891,7 +916,9 @@ class MainWindow(QMainWindow):
         self.splitter.addWidget(self.grid_host)
         self.splitter.setStretchFactor(0, 0)
         self.splitter.setStretchFactor(1, 1)
-        self.splitter.setSizes([THUMB_W + 50, 1200])
+        self.splitter.setSizes(self.cfg.sizes.get("main") or [THUMB_W + 50, 1200])
+        if self.cfg.sizes.get("sidebar"):
+            self.sidebar.split.setSizes(self.cfg.sizes["sidebar"])
         self.splitter.setCollapsible(1, False)
         self.setCentralWidget(self.splitter)
 
@@ -1242,6 +1269,8 @@ class MainWindow(QMainWindow):
         m.exec(self.sidebar.found.mapToGlobal(pos))
 
     def _toggle_sidebar(self, on: bool):
+        if not on:
+            self._remember_sizes()
         self.sidebar.setVisible(on)
         self.cfg.sidebar_visible = on
         self.cfg.save()
@@ -1359,7 +1388,13 @@ class MainWindow(QMainWindow):
         else:
             QMessageBox.information(self, APP_NAME, f"Istantanee in:\n{path}")
 
+    def _remember_sizes(self):
+        if self.sidebar.isVisible():
+            self.cfg.sizes["main"] = self.splitter.sizes()
+            self.cfg.sizes["sidebar"] = self.sidebar.split.sizes()
+
     def closeEvent(self, e):
+        self._remember_sizes()
         self.cfg.save()
         self.manager.stop_all()
         self.thumb_worker.stop()
