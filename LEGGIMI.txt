@@ -13,16 +13,26 @@ TapoViewer - visualizzatore delle videocamere Tapo della rete locale
    (qualche minuto), i successivi partono subito.
 
 3) AGGIUNGI LE VIDEOCAMERE
-   - "Cerca in rete": trova le videocamere della LAN; inserisci utente e password
-     dell'account videocamera e premi "Aggiungi selezionate".
-   - "Aggiungi": inserimento manuale di nome e indirizzo IP.
+   La barra a sinistra ha due sezioni:
+   - "Le mie videocamere": quelle gia' configurate, con un'anteprima aggiornata.
+   - "Trovate in rete": quelle trovate automaticamente all'avvio e non ancora configurate.
+     Doppio clic (o trascinala nella griglia) e inserisci utente e password
+     dell'account videocamera.
+   Con "+ Aggiungi" puoi inserire una videocamera a mano, indicando il suo indirizzo IP.
 
 USO
-   - Doppio clic su una videocamera: la ingrandisce in HD (le altre si mettono in pausa).
-     Doppio clic di nuovo o Esc: torna alla griglia.
-   - Tasto destro: istantanea, modifica, rimuovi.
-   - "Qualita' griglia": SD (stream2, leggero) o HD (stream1).
-   - F11: schermo intero.
+   - Scegli la griglia dalla barra in alto: 1, 2, 4, 6, 8, 9, 12 o 16 riquadri.
+   - Trascina una miniatura da sinistra su un riquadro per mostrarla li'.
+     In alternativa: doppio clic sulla miniatura (va nel primo riquadro libero),
+     oppure clic su un riquadro vuoto e scegli la videocamera dall'elenco.
+   - Trascina un riquadro su un altro per scambiarli.
+   - Doppio clic su un riquadro: lo ingrandisce in HD. Doppio clic o Esc: torna alla griglia.
+   - Tasto destro su un riquadro o su una miniatura: istantanea, togli dalla griglia,
+     sostituisci, modifica, rimuovi.
+   - "Svuota griglia" toglie tutte le videocamere dai riquadri (restano nella barra).
+   - "Qualita' griglia": SD (stream2, leggero) o HD (stream1). Con un solo riquadro si usa sempre l'HD.
+   - Ctrl+B nasconde o mostra la barra laterale, F11 schermo intero.
+   - La disposizione della griglia viene ricordata alla riapertura.
    - Le istantanee vanno in Immagini\TapoViewer.
    - Le password sono salvate nel Gestore credenziali di Windows;
      l'elenco videocamere in %APPDATA%\TapoViewer\cameras.json.

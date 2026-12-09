@@ -21,13 +21,16 @@ You do **not** need Python or anything else.
 
 ## Features
 
-- **Live grid** that adapts to the number of cameras (2×2, 3×3, …)
-- **Network discovery** using ONVIF WS-Discovery and an RTSP port scan of your /24 subnet
-- **HD fullscreen view**: double-click a camera to open it in HD. The other streams pause to save bandwidth.
+- **Camera sidebar**: on the left, live thumbnails of every camera you have added, plus the ones found on your network that are not configured yet.
+- **Grid of your choice**: pick 1, 2, 4, 6, 8, 9, 12 or 16 tiles from the toolbar.
+- **Drag & drop**: drag a thumbnail onto a tile to show that camera there. Drag one tile onto another to swap them. You can also double-click a thumbnail, or click an empty tile and choose from the list.
+- **HD detail view**: double-click a tile to open that camera alone in HD. Double-click again or press Esc to go back to the grid.
+- **Remembers your setup**: the grid layout and the position of each camera are saved and restored on the next launch.
+- **Network discovery** using ONVIF WS-Discovery and an RTSP port scan of your /24 subnet. It runs automatically at startup.
 - **Auto-reconnect** when a camera reboots or drops off the network
 - **Snapshots** saved as PNG files to `Pictures\TapoViewer`
 - **Secure credentials**: passwords are stored in the Windows Credential Manager (via `keyring`), never in plain text
-- SD/HD toggle for the grid, F11 fullscreen, Esc to go back
+- SD/HD toggle for the grid, Ctrl+B to hide the sidebar, F11 for fullscreen
 
 ## Camera setup
 
